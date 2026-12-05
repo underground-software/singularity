@@ -522,6 +522,26 @@ class AsmtTable:
          </button>
         """
 
+    def format_human_feedback(self):
+        labels = {
+            'review1': 'Peer Review 1',
+            'review2': 'Peer Review 2',
+            'final': 'Final Submission',
+        }
+        sections = []
+
+        for component, label in labels.items():
+            note = self.human_feedback.get(component)
+            if not note or note == '-':
+                continue
+
+            sections.append(
+                f'<div><strong>{label}</strong>'
+                '<div style="white-space: pre-wrap; overflow-wrap: anywhere;">'
+                f'{html.escape(note)}</div></div>'
+            )
+        return '\n'.join(sections) or '-'
+
     def body(self):
         if self.oopsieness == OopsStatus.USED_HERE:
             return f"""
@@ -532,7 +552,7 @@ class AsmtTable:
               </tr>
               <tr>
                 <th>Human Feedback</th>
-                <td colspan="3">{self.human_feedback}</td>
+                <td colspan="3">{self.format_human_feedback()}</td>
               </tr>
             """
         if (not self.init or
@@ -566,7 +586,7 @@ class AsmtTable:
           </tr>
           <tr>
             <th>Human Feedback</th>
-            <td colspan="3">{self.human_feedback}</td>
+            <td colspan="3">{self.format_human_feedback()}</td>
           </tr>
         """
 
@@ -664,7 +684,7 @@ def handle_dashboard(rocket):
                 human_feedback[component] = '-'
 
         ret += str(AsmtTable(assignment, oopsieness, peer1, peer2, init,
-                             rev1, grades['review1'], rev2, grades['review2'], final, grades['final'], str(human_feedback)))
+                             rev1, grades['review1'], rev2, grades['review2'], final, grades['final'], human_feedback))
     return rocket.respond(ret + '</form>', 'Dashboard')
 
 
